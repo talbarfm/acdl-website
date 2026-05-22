@@ -26,3 +26,13 @@ python -m http.server 8000
 ```
 
 Then open http://localhost:8000 (or the port shown).
+
+## Generated ACDL Loader
+
+The visualizer accepts generated ACDL through query parameters:
+
+- `visualizer.html?content=<base64url-acdl>` loads UTF-8 ACDL text encoded with URL-safe Base64.
+- `visualizer.html?url=<raw-acdl-url>` fetches ACDL text from a CORS-readable URL.
+
+This keeps normal upload, paste, and `example=` behavior intact while allowing tools such as
+`acdl-py` to print direct visualizer links for generated traces.

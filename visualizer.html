@@ -41742,6 +41742,48 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const urlParams = new URLSearchParams(window.location.search);
+  const contentParam = urlParams.get("content");
+  const urlParam = urlParams.get("url");
+
+  function decodeBase64Url(value) {
+    const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+    const bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function loadFromUrl(value) {
+    const response = await fetch(value, { mode: "cors" });
+    if (!response.ok) {
+      throw new Error(`Failed to load ACDL from URL: ${response.status}`);
+    }
+    return response.text();
+  }
+
+  if (contentParam) {
+    try {
+      setEditorContent(decodeBase64Url(contentParam));
+      promptSelect.value = "";
+      doRender();
+      return;
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Failed to decode ACDL content");
+    }
+  }
+
+  if (urlParam) {
+    loadFromUrl(urlParam)
+      .then((text) => {
+        setEditorContent(text);
+        promptSelect.value = "";
+        doRender();
+      })
+      .catch((error) => {
+        alert(error instanceof Error ? error.message : "Failed to load ACDL URL");
+      });
+    return;
+  }
+
   const exampleParam = urlParams.get("example");
   if (exampleParam) {
     const promptKey = EXAMPLE_MAP[exampleParam] || exampleParam;
